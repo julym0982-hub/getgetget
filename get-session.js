@@ -5,6 +5,16 @@ const readline = require("readline");
 const { TelegramClient } = require("telegram");
 const { StringSession } = require("telegram/sessions");
 
+// Telegram Active Sessions မှာ Android device အဖြစ် ပြမည့် metadata
+const clientOptions = {
+  connectionRetries: 5,
+  deviceModel: process.env.TELEGRAM_DEVICE_MODEL || "Pixel 7",
+  systemVersion: process.env.TELEGRAM_SYSTEM_VERSION || "Android 14",
+  appVersion: process.env.TELEGRAM_APP_VERSION || "11.3.1",
+  langCode: process.env.TELEGRAM_LANG_CODE || "en",
+  systemLangCode: process.env.TELEGRAM_SYSTEM_LANG_CODE || "en-US",
+};
+
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 const ask = (q) => new Promise((res) => rl.question(q, (a) => res(a.trim())));
 
@@ -17,7 +27,7 @@ const ask = (q) => new Promise((res) => rl.question(q, (a) => res(a.trim())));
   const API_ID = parseInt(process.env.API_ID) || parseInt(await ask("API_ID: "));
   const API_HASH = process.env.API_HASH || (await ask("API_HASH: "));
 
-  const client = new TelegramClient(new StringSession(""), API_ID, API_HASH, { connectionRetries: 5 });
+  const client = new TelegramClient(new StringSession(""), API_ID, API_HASH, clientOptions);
 
   await client.start({
     phoneNumber: () => ask("📱 Phone (ဥပမာ +959xxxxxxxxx): "),

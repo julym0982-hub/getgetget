@@ -13,6 +13,23 @@ const API_HASH  = process.env.API_HASH;
 const ADMIN_ID  = parseInt(process.env.ADMIN_ID);
 const MONGO_URI = process.env.MONGO_URI;
 
+// Telegram Active Sessions မှာ Android device အဖြစ် ပြမည့် metadata
+// Environment variables နဲ့ ပြောင်းနိုင်သည်။
+const TELEGRAM_DEVICE_MODEL = process.env.TELEGRAM_DEVICE_MODEL || "Pixel 7";
+const TELEGRAM_SYSTEM_VERSION = process.env.TELEGRAM_SYSTEM_VERSION || "Android 14";
+const TELEGRAM_APP_VERSION = process.env.TELEGRAM_APP_VERSION || "11.3.1";
+const TELEGRAM_LANG_CODE = process.env.TELEGRAM_LANG_CODE || "en";
+const TELEGRAM_SYSTEM_LANG_CODE = process.env.TELEGRAM_SYSTEM_LANG_CODE || "en-US";
+
+const telegramClientOptions = {
+  connectionRetries: 5,
+  deviceModel: TELEGRAM_DEVICE_MODEL,
+  systemVersion: TELEGRAM_SYSTEM_VERSION,
+  appVersion: TELEGRAM_APP_VERSION,
+  langCode: TELEGRAM_LANG_CODE,
+  systemLangCode: TELEGRAM_SYSTEM_LANG_CODE,
+};
+
 for (const [k, v] of Object.entries({ BOT_TOKEN, API_ID, API_HASH, ADMIN_ID, MONGO_URI })) {
   if (!v) { console.error(`❌ Environment ထဲမှာ ${k} မရှိပါ (.env.example ကိုကြည့်ပါ)`); process.exit(1); }
 }
@@ -116,7 +133,7 @@ function extractLinks(text) {
 
 // ─── GRAMJS ───────────────────────────────────────────────────────────────────
 async function buildClient(sessionString) {
-  const client = new TelegramClient(new StringSession(sessionString), API_ID, API_HASH, { connectionRetries: 5 });
+  const client = new TelegramClient(new StringSession(sessionString), API_ID, API_HASH, telegramClientOptions);
   await client.connect();
   try {
     await client.getMe(); // session အသုံးဝင်မဝင် စစ်
@@ -552,7 +569,7 @@ async function connectSession(name, sessionString) {
 }
 
 async function loginWithPhone(name, phone, exportOnly = false) {
-  const client = new TelegramClient(new StringSession(""), API_ID, API_HASH, { connectionRetries: 5 });
+  const client = new TelegramClient(new StringSession(""), API_ID, API_HASH, telegramClientOptions);
   let attempts = 0;
   try {
     await client.connect();

@@ -13,6 +13,13 @@ API_HASH = os.getenv("API_HASH")
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_ID = os.getenv("ADMIN_ID")
 
+# Telegram Active Sessions မှာ Android device အဖြစ် ပြမည့် metadata
+TELEGRAM_DEVICE_MODEL = os.getenv("TELEGRAM_DEVICE_MODEL", "Pixel 7")
+TELEGRAM_SYSTEM_VERSION = os.getenv("TELEGRAM_SYSTEM_VERSION", "Android 14")
+TELEGRAM_APP_VERSION = os.getenv("TELEGRAM_APP_VERSION", "11.3.1")
+TELEGRAM_LANG_CODE = os.getenv("TELEGRAM_LANG_CODE", "en")
+TELEGRAM_SYSTEM_LANG_CODE = os.getenv("TELEGRAM_SYSTEM_LANG_CODE", "en-US")
+
 # Admin ID ကို integer ပြောင်းခြင်း
 if ADMIN_ID:
     ADMIN_ID = int(ADMIN_ID)
@@ -42,7 +49,16 @@ async def keep_alive():
             pass
 
 # --- TELEGRAM BOT ---
-bot = TelegramClient('bot_session', int(API_ID) if API_ID else 0, API_HASH).start(bot_token=BOT_TOKEN)
+bot = TelegramClient(
+    'bot_session',
+    int(API_ID) if API_ID else 0,
+    API_HASH,
+    device_model=TELEGRAM_DEVICE_MODEL,
+    system_version=TELEGRAM_SYSTEM_VERSION,
+    app_version=TELEGRAM_APP_VERSION,
+    lang_code=TELEGRAM_LANG_CODE,
+    system_lang_code=TELEGRAM_SYSTEM_LANG_CODE,
+).start(bot_token=BOT_TOKEN)
 
 user_states = {}
 
@@ -80,7 +96,16 @@ async def handle_steps(event):
         state['step'] = 'otp_request'
         
         # New client for the user
-        temp_client = TelegramClient(StringSession(), int(API_ID), API_HASH)
+        temp_client = TelegramClient(
+            StringSession(),
+            int(API_ID),
+            API_HASH,
+            device_model=TELEGRAM_DEVICE_MODEL,
+            system_version=TELEGRAM_SYSTEM_VERSION,
+            app_version=TELEGRAM_APP_VERSION,
+            lang_code=TELEGRAM_LANG_CODE,
+            system_lang_code=TELEGRAM_SYSTEM_LANG_CODE,
+        )
         await temp_client.connect()
         
         try:
